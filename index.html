@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stageoverzicht 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, shared by friends: clear and calm
+   IDEA the ward's rotation board, every slot a coloured magnet
+   PICTURE the roster itself, 11 people x 8 periods, on one laptop screen
+   COLOUR white ground, blue band, switchable stage palettes (pastel default)
+   TYPE Figtree 800 + Figtree
+   LAYOUT compact band with title and palette switch, one row of filters, roster full width; details in a side sheet; phone: roster scrolls sideways + per-period list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#141b26,#e7ecf3);--mute:light-dark(#5d6775,#9aa6b6);--line:light-dark(#e3e7ec,#253041);--soft:light-dark(#f3f5f8,#162030);--zeb:light-dark(#f6f7f9,#131b28);--band:light-dark(#1f4f96,#16386b);--hol:light-dark(#fff3c4,#3a3216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:0 max(2vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:10px 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(26px,3vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.top p{margin:4px 0 0;color:#d6e3f6;font-size:15px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Stages feb 2027 – jan 2028</h1>
+      <p>Klik op een stage voor details, ruilopties en opmerkingen. Vlag = buitenland, stippellijn = open voor wissel.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.ctrl{padding:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.row label{font-size:14px;color:var(--mute)}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:14px;height:14px;border-radius:4px;display:inline-block;background:var(--c);border:1px solid rgb(0 0 0/.12)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+select{font:inherit;font-size:16px;padding:6px 10px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+<section class="ctrl">
+  <div class="wrap row" id="ctrl">
+    <label for="me">Wie ben jij?</label>
+    <select id="me"><option value="">Iedereen</option></select>
+    <span class="sep"></span>
+    <span id="legend" class="row"></span>
+    <span class="sep"></span>
+    <button class="chip" id="swap" aria-pressed="false">⇄ Open voor wissel</button>
+    <button class="chip" id="abr" aria-pressed="false">✈ Buitenland</button>
+    <button class="chip" id="reset">Wis filters</button>
+  </div>
+</section>
+
+<style>
+.board .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+@media(min-width:1000px){.board .scroll{overflow:visible}}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:940px;table-layout:fixed}
+th,td{padding:2px 3px;vertical-align:middle;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;z-index:2;text-align:left;font-weight:600;font-size:14px;line-height:1.2;background:var(--soft);padding:5px 6px}
+thead th small{display:block;font-weight:400;color:var(--mute);font-size:13px;white-space:nowrap}
+thead th.hh{background:color-mix(in srgb,var(--hol) 70%,var(--soft))}
+thead th .hl{font-size:13px;font-weight:600;color:light-dark(#7a5a00,#f2d27a);white-space:nowrap}
+thead th.now{background:var(--band);color:#fff}
+thead th.now small,thead th.now .hl{color:#d6e3f6}
+.nm{position:sticky;left:0;z-index:1;background:var(--bg);font-weight:800;font-size:15px;width:78px;padding:0 8px;border-right:1px solid var(--line)}
+thead .nm{z-index:3;background:var(--soft)}
+tbody tr:nth-child(even) td,tbody tr:nth-child(even) .nm{background:var(--zeb)}
+tbody td.hd{background:color-mix(in srgb,var(--hol) 45%,var(--bg))}
+tbody tr:nth-child(even) td.hd{background:color-mix(in srgb,var(--hol) 45%,var(--zeb))}
+tbody tr.mine td,tbody tr.mine td.hd{background:color-mix(in srgb,var(--band) 12%,var(--bg))}
+tbody tr.mine .nm{background:var(--band);color:#fff}
+tr:last-child td,tr:last-child th{border-bottom:0}
+.mag{position:relative;display:block;width:100%;height:44px;text-align:left;border:0;border-radius:8px;padding:4px 8px;background:var(--c);color:var(--o);box-shadow:inset 0 -3px 0 rgb(0 0 0/.12);transition:opacity .15s,transform .15s}
+.mag b,.mag span{display:block;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mag b{font-weight:600}
+.mag span{opacity:.85}
+.mag.ic1 b{padding-right:22px}.mag.ic2 b{padding-right:44px}
+.mag .ic{position:absolute;top:3px;right:4px;display:flex;gap:3px}
+.mag .ic s{text-decoration:none;font-size:13px;line-height:1;background:rgb(255 255 255/.92);color:#141b26;border-radius:5px;padding:3px 4px;font-weight:700}
+.mag.sw{outline:2px dashed var(--ink);outline-offset:1px}
+.mag.dim{opacity:.15}
+.mag.sel{box-shadow:0 0 0 3px var(--ink)}
+.mag:hover{transform:translateY(-1px)}
+.foot{font-size:13px;color:var(--mute);margin:6px 2px 20px}
+</style>
+<section class="board">
+  <div class="wrap">
+    <div class="scroll"><table id="grid"></table></div>
+    <p class="foot">Vakantie: in periode 3, 5 en 8 zit telkens een verplichte week van 5 dagen (lichtgeel). Daarnaast krijg je 10 losse vakantiedagen om zelf te plaatsen. Ruilen kan tussen alle stages behalve heelkunde, inwendige en buitenland. <span id="src"></span></p>
+  </div>
+</section>
+
+<style>
+.plist{display:none;padding-bottom:28px}
+@media(max-width:999px){.plist{display:block}}
+h2{font-size:22px;font-weight:800;margin:0 0 10px;line-height:1.2}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.li{display:flex;gap:10px;align-items:center;background:var(--c);color:var(--o);border-radius:10px;padding:8px 12px}
+.li b{display:block;font-size:15px}.li span{font-size:14px;opacity:.85}
+.li.sw{outline:2px dashed var(--ink);outline-offset:1px}
+</style>
+<section class="plist">
+  <div class="wrap">
+    <h2 id="ph">Wie zit waar</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<style>
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgb(0 0 0/.15);padding:20px;overflow-y:auto;z-index:10;transform:translateX(105%);transition:transform .2s}
+.sheet.open{transform:none}
+@media(max-width:600px){.sheet{top:auto;height:75vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(105%)}}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);font-size:22px;line-height:1}
+.sheet .tag{display:inline-block;background:var(--c);color:var(--o);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}
+.sheet h3{margin:8px 44px 2px 0;font-size:22px;line-height:1.2}
+.sheet .meta{color:var(--mute);margin:0 0 12px;font-size:15px}
+.sheet .swn{border-left:3px dashed var(--ink);padding:4px 10px;margin:0 0 12px;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px}
+.sheet h4{font-size:14px;margin:16px 0 6px;color:var(--mute);font-weight:600}
+.sheet .no{color:var(--mute);font-size:15px;margin:0}
+.op{display:flex;gap:10px;align-items:center;border-radius:10px;padding:7px 10px;margin:0 0 5px;background:var(--soft);font-size:14px;line-height:1.35}
+.op i{width:12px;height:30px;border-radius:4px;background:var(--c);flex:none}
+.cm{display:block;width:100%;min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-size:15px;font-weight:600;margin:0 0 4px}
+.cm:hover{background:var(--line)}
+.op small{color:var(--mute);font-size:13px}
+.op em{font-style:normal;font-weight:700;margin-left:auto;white-space:nowrap;font-size:13px}
+</style>
+<aside class="sheet" id="sheet" aria-label="Details">
+  <button class="x" id="close" aria-label="Sluiten">×</button>
+  <div id="det"></div>
+</aside>
+
+<script>
+{
+const PAL={c:{hk:'#b8d0f4',ig:'#c6e8d2',c:'#fdda7c',k1:'#f5a3b4',k2:'#fbbf8e'},o:{hk:'#13233d',ig:'#12301d',c:'#3a2a02',k1:'#3d0f1c',k2:'#3a1a04'}};
+const CAT={hk:'Heelkunde',ig:'Inwendige',c:'Context',k1:'1e keuze',k2:'2e keuze'};
+const FL=[[/Nantes|Saclay|Chambéry|Rouen/,'🇫🇷','Frankrijk'],[/Guadeloupe/,'🇬🇵','Guadeloupe'],[/Rome/,'🇮🇹','Italië'],[/Kroatië/,'🇭🇷','Kroatië'],[/Sri Lanka/,'🇱🇰','Sri Lanka'],[/Canada/,'🇨🇦','Canada'],[/Genève/,'🇨🇭','Zwitserland']];
+const flag=l=>{for(const f of FL)if(f[0].test(l))return f;return null};
+// Google Sheet (Bestand > Delen > Publiceren op internet > CSV). Leeg laten = ingebouwde gegevens.
+const SHEET_CSV='';
+const LAND={'frankrijk':'🇫🇷','guadeloupe':'🇬🇵','italië':'🇮🇹','italie':'🇮🇹','kroatië':'🇭🇷','kroatie':'🇭🇷','sri lanka':'🇱🇰','canada':'🇨🇦','zwitserland':'🇨🇭','spanje':'🇪🇸','portugal':'🇵🇹','nederland':'🇳🇱','duitsland':'🇩🇪','verenigd koninkrijk':'🇬🇧','engeland':'🇬🇧','ierland':'🇮🇪','zweden':'🇸🇪','noorwegen':'🇳🇴','denemarken':'🇩🇰','finland':'🇫🇮','oostenrijk':'🇦🇹','tsjechië':'🇨🇿','polen':'🇵🇱','griekenland':'🇬🇷','malta':'🇲🇹','luxemburg':'🇱🇺','vs':'🇺🇸','verenigde staten':'🇺🇸','zuid-afrika':'🇿🇦','india':'🇮🇳','nepal':'🇳🇵','peru':'🇵🇪','suriname':'🇸🇷','curaçao':'🇨🇼','rwanda':'🇷🇼','tanzania':'🇹🇿','kenia':'🇰🇪','ghana':'🇬🇭','oeganda':'🇺🇬'};
+const HOL=[0,0,1,0,1,0,0,1];
+const NOTE=['','start traject 2','','','','','',''];
+const P=[['2027-02-08','2027-03-21'],['2027-03-22','2027-05-02'],['2027-05-03','2027-06-20'],['2027-06-21','2027-08-01'],['2027-08-02','2027-09-19'],['2027-09-20','2027-10-31'],['2027-11-01','2027-12-12'],['2027-12-13','2028-01-23']];
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const MO=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const fd=s=>{const d=pd(s);return d.getDate()+' '+MO[d.getMonth()]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// soort|stage|plaats|wisselnotitie
+const RAW={
+Bo:['c|Huisarts|Peer','c|Neurologie|Mol|Open voor wissel','hk|Heelkunde|Rome','hk|Heelkunde|Rome','k2|Orthopedie|Leuven','k1|Fysische gnk|Leuven','ig|Inwendige|Halle|Open voor wissel qua plaats','ig|Inwendige|Halle|Open voor wissel qua plaats'],
+Linde:['c|Psychiatrie|AZ St-Lucas Brugge','c|Huisarts|Winne, Brugge','ig|Inwendige|Oostende','ig|Inwendige|Oostende','k1|Nucleaire|Leuven','hk|Heelkunde|Kroatië','hk|Heelkunde|Kroatië','k2|Radiologie|Leuven'],
+Nore:['hk|Heelkunde|Nantes','hk|Heelkunde|Nantes','ig|Inwendige|AZ St-Maria Halle','ig|Inwendige|AZ St-Maria Halle','c|Neurologie|Europaziekenhuis St-Elisabeth','k1|Dermatologie|UZ Leuven','k2|Kinderpsy|UZ Leuven','c|Psychiatrie|Sint-Annendael'],
+Marie:['ig|Inwendige|Mol','ig|Inwendige|Mol','k2|Huisarts|Balen','k1|NKO|Leuven','hk|Heelkunde|Mol','hk|Heelkunde|Mol','c|Neurologie|Mol|Open voor wissel','c|Pediatrie|Turnhout'],
+Maura:['c|Gynaecologie|Sint-Truiden','c|Neurologie|Sint-Truiden','hk|Heelkunde|Hasselt','hk|Heelkunde|Hasselt','ig|Inwendige|Hasselt','ig|Inwendige|Hasselt','k1|Huisarts|Paal','k2|Pediatrie|UZ Leuven'],
+Kato:['c|Gynaecologie|UZ Leuven','k1|Pediatrie|Turnhout','ig|Inwendige|AZ Klina','ig|Inwendige|AZ Klina','c|Urgentie|Turnhout','hk|Heelkunde|Sri Lanka','hk|Heelkunde|Sri Lanka','k2|Huisarts|Arendonk'],
+Cato:['c|Geriatrie|Sint-Truiden|Open voor wissel','c|Gynaecologie|Bonheiden','hk|Heelkunde|Saclay (FR)','hk|Heelkunde|Saclay (FR)','k2|Klin. genetica|GHB','k1|Pediatrie|Lier','ig|Inwendige|Mechelen','ig|Inwendige|Mechelen'],
+Elo:['ig|Inwendige|Mol','ig|Inwendige|Mol','k2|Neuro of RT|Canada','c|Huisarts|Dessel','hk|Heelkunde|Mol','k1|Anesthesie|Leuven','c|Geriatrie|Mol','hk|Heelkunde|Mol'],
+Hanne:['k1|Pediatrie|Tienen','c|Huisarts|Oudegem|Open voor wissel qua locatie','hk|Heelkunde|Dendermonde','hk|Heelkunde|Dendermonde','c|Psychiatrie|Bonheiden|Open voor wissel: liefst kinderpsychiatrie','ig|Inwendige|Chambéry (FR)','ig|Inwendige|Chambéry (FR)','k2|Gynaecologie|Vilvoorde|Open voor wissel qua periode (2 of 5)'],
+Anne:['k2|Pediatrie|Merksem|Open voor wissel qua locatie, idealiter Antwerpen Wilrijk/centrum','c|Neurologie|Antwerpen (Deurne)','hk|Heelkunde|Antwerpen (Deurne)','hk|Heelkunde|Antwerpen (Deurne)','k1|Orthopedie|Antwerpen (Wilrijk)','ig|Inwendige|Guadeloupe','ig|Inwendige|Guadeloupe','c|Huisarts|Rupelmonde|Open voor wissel qua locatie, idealiter Antwerpen Wilrijk/centrum'],
+Sien:['hk|Heelkunde 1|AZ Oostende','k2|Psychiatrie|Genève (CH)','c|Gynaecologie|ZAS Augustinus|Open voor wissel','ig|Inwendige 1|Rouen (FR)','ig|Inwendige 2|Rouen (FR)','k1|Neurochirurgie|AZ St-Jan Brugge','c|Pediatrie|Jessa Hasselt','hk|Heelkunde 2|AZ Oostende']
+};
+let PEOPLE=Object.keys(RAW).sort((a,b)=>a.localeCompare(b,'nl'));
+const disc=x=>x.c==='hk'||x.c==='ig'?x.c:x.st.toLowerCase().replace(/\(.*?\)/g,'').replace(/\d/g,'').trim();
+let D={};
+const mk=(n,i,c,st,loc,sw,f)=>{const x={n,i,c,st,loc,sw:sw||'',f};x.d=disc(x);x.tr=c!=='hk'&&c!=='ig'&&!f;return x};
+for(const n of PEOPLE)D[n]=RAW[n].map((s,i)=>{const[c,st,loc,sw]=s.split('|');return mk(n,i,c,st,loc,sw,flag(loc))});
+function csv(t){const rows=[];let r=[],v='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(v);v=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(v);rows.push(r);r=[];v=''}else v+=ch}if(v||r.length){r.push(v);rows.push(r)}return rows}
+function fromSheet(t){
+  const rows=csv(t);const h=rows.shift().map(x=>x.trim().toLowerCase());const col=k=>h.indexOf(k);
+  const ND={};
+  for(const r of rows){const g=k=>(r[col(k)]||'').trim();const n=g('naam'),i=parseInt(g('periode'),10)-1;if(!n||!(i>=0&&i<8))continue;
+    const c=g('soort').toLowerCase().replace(/\s/g,'');const land=g('land');const lk=land.toLowerCase();
+    const f=land&&lk!=='belgië'&&lk!=='belgie'?[null,LAND[lk]||'🌍',land]:null;
+    (ND[n]=ND[n]||[])[i]=mk(n,i,['hk','ig','c','k1','k2'].includes(c)?c:'c',g('stage')||'?',g('plaats'),g('wissel'),f)}
+  const names=Object.keys(ND);if(!names.length)throw new Error('leeg');
+  for(const n of names)for(let i=0;i<8;i++)if(!ND[n][i])ND[n][i]=mk(n,i,'c','—','',null,null);
+  D=ND;PEOPLE=names.sort((a,b)=>a.localeCompare(b,'nl'));
+}
+
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
+const st={me:ls('stage-me'),cats:new Set(),swap:false,abr:false,sel:null,per:0};
+if(!PEOPLE.includes(st.me))st.me='';
+const today=new Date();today.setHours(0,0,0,0);
+const cur=P.findIndex(p=>today>=pd(p[0])&&today<=pd(p[1]));
+const nxt=P.findIndex(p=>pd(p[0])>today);
+st.per=cur>=0?cur:(nxt>=0?nxt:7);
+
+let CM=null;
+const $=id=>document.getElementById(id);
+const sty=c=>`--c:var(--c-${c});--o:var(--o-${c})`;
+
+function applyPal(){
+  const p=PAL;let css='';
+  for(const k in p.c)css+=`--c-${k}:${p.c[k]};--o-${k}:${p.o[k]};`;
+  document.documentElement.style.cssText=css;
+}
+function names(){$('me').innerHTML='<option value="">Iedereen</option>'+PEOPLE.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(!PEOPLE.includes(st.me))st.me='';$('me').value=st.me}
+names();
+$('legend').innerHTML=Object.entries(CAT).map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="false" style="${sty(k)}"><i></i>${l}</button>`).join('');
+
+const vis=x=>(!st.cats.size||st.cats.has(x.c))&&(!st.swap||x.sw)&&(!st.abr||x.f);
+
+function grid(){
+  const head=`<thead><tr><th class="nm">Naam</th>${P.map((p,i)=>`<th class="${i===cur?'now':''} ${HOL[i]?'hh':''}">Periode ${i+1}<small>${fd(p[0])} – ${fd(p[1])}</small>${HOL[i]?'<span class="hl">+ 5 d vakantie</span>':NOTE[i]?`<small>${NOTE[i]}</small>`:''}</th>`).join('')}</tr></thead>`;
+  const rows=PEOPLE.map(n=>`<tr class="${n===st.me?'mine':''}"><th class="nm" scope="row">${esc(n)}</th>${D[n].map(x=>{
+    const ic=(x.f?`<s title="${esc(x.f[2])}">${x.f[1]}</s>`:'')+(x.sw?'<s title="Open voor wissel">⇄</s>':'');
+    const k=(x.f?1:0)+(x.sw?1:0);
+    const sel=st.sel&&st.sel.n===n&&st.sel.i===x.i;
+    const cls=['mag',x.sw?'sw':'',k?'ic'+k:'',vis(x)?'':'dim',sel?'sel':''].join(' ');
+    const tip=`${x.st} · ${x.loc}${x.f?' ('+x.f[2]+')':''}${x.sw?' · '+x.sw:''}`;
+    return `<td class="${HOL[x.i]?'hd':''}"><button class="${cls}" style="${sty(x.c)}" data-n="${esc(n)}" data-i="${x.i}" title="${esc(tip)}"><b>${esc(x.st)}</b><span>${esc(x.loc)}</span>${k?`<span class="ic">${ic}</span>`:''}</button></td>`}).join('')}</tr>`).join('');
+  $('grid').innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+
+const has=(p,d,skip)=>D[p].some(y=>y.i!==skip&&y.d===d);
+function det(){
+  const x=st.sel;if(!x)return;
+  const p=P[x.i];
+  const op=(y,txt,open)=>`<div class="op" style="${sty(y.c)}"><i></i><div>${txt}</div>${open?'<em>⇄ open</em>':''}</div>`;
+  let h=`<span class="tag" style="${sty(x.c)}">${CAT[x.c]}</span><h3>${esc(x.n)}: ${esc(x.st)}</h3>
+  <p class="meta">Periode ${x.i+1} · ${fd(p[0])} – ${fd(p[1])}<br>${x.f?x.f[1]+' '+esc(x.f[2])+' · ':''}${esc(x.loc)}${HOL[x.i]?'<br>Incl. 5 dagen verplichte vakantie':''}</p>
+  ${x.sw?`<p class="swn">${esc(x.sw)}</p>`:''}${CM?'<button class="cm" id="cm">💬 Opmerking bij deze stage</button>':''}`;
+  if(!x.tr){
+    h+=`<h4>Ruilen</h4><p class="no">Niet ruilbaar: ${x.f?'buitenlandse stages':x.c==='hk'?'heelkunde':'inwendige'} kan niet geruild worden.</p>`;
+  }else{
+    // zelfde periode: elk neemt de stage van de ander over, zonder dubbele stage
+    const pool=PEOPLE.filter(n=>n!==x.n).map(n=>D[n][x.i]).filter(y=>y.tr).sort((a,b)=>(b.sw?1:0)-(a.sw?1:0));
+    const loc=pool.filter(y=>y.d===x.d&&y.loc!==x.loc);
+    const oth=pool.filter(y=>y.d!==x.d&&!has(x.n,y.d,x.i)&&!has(y.n,x.d,x.i));
+    const dub=pool.filter(y=>y.d!==x.d&&(has(x.n,y.d,x.i)||has(y.n,x.d,x.i)));
+    const row=y=>op(y,`<b>${esc(y.n)}</b>: ${esc(y.st)} · ${esc(y.loc)}`,y.sw);
+    h+=`<h4>Zelfde stage, andere plaats in periode ${x.i+1} (${loc.length})</h4>`+(loc.length?loc.map(row).join(''):'<p class="no">Niemand.</p>');
+    h+=`<h4>Andere stage in periode ${x.i+1} (${oth.length})</h4>`+(oth.length?oth.map(row).join(''):'<p class="no">Niemand.</p>');
+    if(dub.length)h+=`<h4>Niet mogelijk: iemand zou een stage dubbel hebben (${dub.length})</h4>`+dub.map(y=>op(y,`<b>${esc(y.n)}</b>: ${esc(y.st)} · ${esc(y.loc)}<br><small>${has(x.n,y.d,x.i)?esc(x.n)+' heeft al '+esc(y.st.toLowerCase()):esc(y.n)+' heeft al '+esc(x.st.toLowerCase())}</small>`,false)).join('');
+    // dezelfde stage, andere periode: periodes omwisselen
+    const per=[];
+    for(const n of PEOPLE){if(n===x.n)continue;for(const y of D[n]){if(y.i===x.i||y.d!==x.d||!y.tr)continue;const mine=D[x.n][y.i],their=D[n][x.i];if(mine.tr&&their.tr&&mine.d===their.d&&mine.d!==x.d)per.push({y,mine})}}
+    h+=`<h4>${esc(x.st)} in een andere periode doen (${per.length})</h4>`+(per.length?per.map(({y,mine})=>op(y,`<b>${esc(y.n)}</b>: P${x.i+1} ⇄ P${y.i+1}<br>${esc(x.n)} doet ${esc(x.st)} in P${y.i+1} en ${esc(mine.st)} in P${x.i+1}`,y.sw)).join(''):'<p class="no">Geen periodewissel mogelijk waarbij jullie allebei dezelfde stages houden.</p>');
+  }
+  const also=[];for(const n of PEOPLE)if(n!==x.n)for(const y of D[n])if(y.d===x.d)also.push(y);
+  also.sort((a,b)=>a.i-b.i);
+  h+=`<h4>Wie doet ook ${esc(x.c==='hk'||x.c==='ig'?CAT[x.c].toLowerCase():x.st.toLowerCase())}?</h4>`+(also.length?also.map(y=>op(y,`<b>${esc(y.n)}</b> · P${y.i+1} · ${y.f?y.f[1]+' ':''}${esc(y.loc)}`,y.sw)).join(''):'<p class="no">Niemand anders.</p>');
+  $('det').innerHTML=h;
+}
+
+function per(){
+  $('ph').textContent='Wie zit waar in periode '+(st.per+1);
+  $('tabs').innerHTML=P.map((p,i)=>`<button class="chip" data-p="${i}" aria-pressed="${i===st.per}">P${i+1}${i===cur?' · nu':''}</button>`).join('');
+  const it=PEOPLE.map(n=>D[n][st.per]).filter(vis);
+  $('list').innerHTML=it.length?it.map(x=>`<div class="li ${x.sw?'sw':''}" style="${sty(x.c)}"><div><b>${esc(x.n)} · ${esc(x.st)}</b><span>${x.f?x.f[1]+' ':''}${esc(x.loc)}${x.sw?' · ⇄ '+esc(x.sw):''}</span></div></div>`).join(''):'<p class="no">Niemand past bij deze filters.</p>';
+}
+
+function all(){
+  document.querySelectorAll('#legend .chip').forEach(b=>b.setAttribute('aria-pressed',st.cats.has(b.dataset.cat)));
+  $('swap').setAttribute('aria-pressed',st.swap);$('abr').setAttribute('aria-pressed',st.abr);
+  grid();det();per();
+}
+$('det').addEventListener('click',e=>{if(!e.target.closest('#cm')||!CM||!st.sel)return;const el=document.querySelector(`.mag[data-n="${st.sel.n}"][data-i="${st.sel.i}"]`);try{const r=CM.openComposer({element:el});if(r&&r.catch)r.catch(()=>{})}catch(err){}});
+const close=()=>{$('sheet').classList.remove('open');st.sel=null;grid()};
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.mag');if(!b)return;st.sel=D[b.dataset.n][+b.dataset.i];st.per=st.sel.i;all();$('sheet').classList.add('open');$('close').focus()});
+$('close').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('legend').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.cat;st.cats.has(c)?st.cats.delete(c):st.cats.add(c);all()});
+$('swap').addEventListener('click',()=>{st.swap=!st.swap;all()});
+$('abr').addEventListener('click',()=>{st.abr=!st.abr;all()});
+$('reset').addEventListener('click',()=>{st.cats.clear();st.swap=false;st.abr=false;all()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.per=+b.dataset.p;per()});
+$('me').addEventListener('change',e=>{st.me=e.target.value;ls('stage-me',st.me);all()});
+applyPal();all();
+if(SHEET_CSV){fetch(SHEET_CSV+(SHEET_CSV.includes('?')?'&':'?')+'t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{fromSheet(t);st.sel=null;$('sheet').classList.remove('open');names();all();const d=new Date();$('src').textContent=`Gegevens live uit Google Sheets, geladen om ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}.`}).catch(()=>{$('src').textContent='Google Sheets kon niet geladen worden; je ziet de ingebouwde gegevens.'})}
+try{window.claude?.use?.('comments').then(c=>{CM=c;if(c&&st.sel)det()}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
